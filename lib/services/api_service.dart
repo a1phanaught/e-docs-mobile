@@ -5,7 +5,9 @@ import '../models/user.dart';
 import '../models/document.dart';
 
 class ApiService {
-  static const String baseUrl = 'http://10.187.20.58:3000/api';
+  // For Android Emulator: use 'http://10.0.2.2:3000/api'
+  // For iOS Simulator or physical device: use 'http://localhost:3000/api' or your PC's IP
+  static const String baseUrl = 'http://10.0.2.2:3000/api'; // Assuming we're on Android Emulator
   
   String? _token;
 

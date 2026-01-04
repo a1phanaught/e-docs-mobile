@@ -114,7 +114,7 @@ JWT_SECRET=your_secret_key_here
 
 PORT=3000
 
-DOCUMENTS_PATH=C:/Users/1000304313/Desktop/Study/UTM_Degree/mobileApps/_project/e_docs_mobile/backend/documents
+DOCUMENTS_PATH=C:/<path_to_your_project>/e_docs_mobile/backend/documents
 ```
 
 5. Create the documents directory:
