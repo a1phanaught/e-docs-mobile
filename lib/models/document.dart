@@ -37,7 +37,7 @@ class Document {
       uploadedBy: json['uploaded_by'] is int ? json['uploaded_by'] : int.parse(json['uploaded_by'].toString()),
       uploadedByUsername: json['uploaded_by_username'],
       uploadedAt: DateTime.parse(json['uploaded_at']),
-      tags: json['tags'] ?? 'procedure',
+      tags: (json['tags'] ?? 'procedure').toString(),
     );
   }
 

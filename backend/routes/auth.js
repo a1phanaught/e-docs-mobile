@@ -13,20 +13,21 @@ router.post('/login', async (req, res) => {
       return res.status(400).json({ error: 'Username and password are required' });
     }
 
-    const result = await pool.query(
-      'SELECT * FROM users WHERE username = $1',
-      [username]
-    );
+    const result = await pool.query('SELECT * FROM users WHERE username = $1', [username]);
 
     if (result.rows.length === 0) {
       return res.status(401).json({ error: 'Invalid credentials' });
     }
 
     const user = result.rows[0];
-    const validPassword = await bcrypt.compare(password, user.password);
+    const isMatch = await bcrypt.compare(password, user.password);
 
-    if (!validPassword) {
+    if (!isMatch) {
       return res.status(401).json({ error: 'Invalid credentials' });
+    }
+
+    if (!process.env.JWT_SECRET) {
+      return res.status(500).json({ error: 'JWT_SECRET not configured' });
     }
 
     const token = jwt.sign(
@@ -35,17 +36,17 @@ router.post('/login', async (req, res) => {
       { expiresIn: '24h' }
     );
 
-    res.json({
+    return res.json({
       token,
       user: {
         id: user.id,
         username: user.username,
-        role: user.role
-      }
+        role: user.role,
+      },
     });
   } catch (error) {
-    console.error('Login error:', error);
-    res.status(500).json({ error: 'Internal server error' });
+    console.error('Error in login:', error);
+    return res.status(500).json({ error: 'Internal server error' });
   }
 });
 
@@ -61,10 +62,7 @@ router.post('/register', async (req, res) => {
       return res.status(400).json({ error: 'Invalid role' });
     }
 
-    const existingUser = await pool.query(
-      'SELECT * FROM users WHERE username = $1',
-      [username]
-    );
+    const existingUser = await pool.query('SELECT id FROM users WHERE username = $1', [username]);
 
     if (existingUser.rows.length > 0) {
       return res.status(409).json({ error: 'Username already exists' });
@@ -74,17 +72,14 @@ router.post('/register', async (req, res) => {
     const userRole = role || 'user';
 
     const result = await pool.query(
-      'INSERT INTO users (username, password, role) VALUES ($1, $2, $3) RETURNING id, username, role',
+      'INSERT INTO users (username, password, role) VALUES ($1, $2, $3) RETURNING id, username, role, created_at',
       [username, hashedPassword, userRole]
     );
 
-    res.status(201).json({
-      message: 'User created successfully',
-      user: result.rows[0]
-    });
+    return res.status(201).json(result.rows[0]);
   } catch (error) {
-    console.error('Registration error:', error);
-    res.status(500).json({ error: 'Internal server error' });
+    console.error('Error in register:', error);
+    return res.status(500).json({ error: 'Internal server error' });
   }
 });
 

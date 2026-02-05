@@ -75,10 +75,14 @@ class _SplashScreenState extends State<SplashScreen> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(
-              Icons.folder_outlined,
-              size: 100,
-              color: Theme.of(context).primaryColor,
+            ClipRRect(
+              borderRadius: BorderRadius.circular(12),
+              child: Image.asset(
+                'assets/images/AIM.jfif',
+                width: 180,
+                height: 180,
+                fit: BoxFit.contain,
+              ),
             ),
             const SizedBox(height: 24),
             Text(

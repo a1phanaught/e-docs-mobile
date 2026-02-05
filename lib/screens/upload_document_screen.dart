@@ -170,7 +170,7 @@ class _UploadDocumentScreenState extends State<UploadDocumentScreen> {
               ),
               const SizedBox(height: 16),
               DropdownButtonFormField<String>(
-                value: _selectedTag,
+                initialValue: _selectedTag,
                 decoration: const InputDecoration(
                   labelText: 'Tag',
                   border: OutlineInputBorder(),

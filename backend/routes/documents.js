@@ -71,19 +71,16 @@ router.post('/', authenticateToken, isAdmin, upload.single('file'), async (req, 
       return res.status(400).json({ error: 'No file uploaded' });
     }
 
-    const { title, description, tags } = req.body;
+    const { title, description } = req.body;
 
     if (!title) {
       fs.unlinkSync(req.file.path);
       return res.status(400).json({ error: 'Title is required' });
     }
 
-    const validTags = ['procedure', 'circular', 'archive', 'policy'];
-    const documentTag = tags && validTags.includes(tags) ? tags : 'procedure';
-
     const result = await pool.query(
-      `INSERT INTO documents (title, description, file_name, file_path, file_size, file_type, uploaded_by, tags) 
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8) 
+      `INSERT INTO documents (title, description, file_name, file_path, file_size, file_type, uploaded_by) 
+       VALUES ($1, $2, $3, $4, $5, $6, $7) 
        RETURNING *`,
       [
         title,
@@ -92,8 +89,7 @@ router.post('/', authenticateToken, isAdmin, upload.single('file'), async (req, 
         req.file.path,
         req.file.size,
         req.file.mimetype,
-        req.user.id,
-        documentTag
+        req.user.id
       ]
     );
 
@@ -133,7 +129,7 @@ router.get('/:id/download', authenticateToken, async (req, res) => {
 router.put('/:id', authenticateToken, isAdmin, async (req, res) => {
   try {
     const { id } = req.params;
-    const { title, description, tags } = req.body;
+    const { title, description } = req.body;
 
     if (!title) {
       return res.status(400).json({ error: 'Title is required' });
@@ -145,15 +141,12 @@ router.put('/:id', authenticateToken, isAdmin, async (req, res) => {
       return res.status(404).json({ error: 'Document not found' });
     }
 
-    const validTags = ['procedure', 'circular', 'archive', 'policy'];
-    const documentTag = tags && validTags.includes(tags) ? tags : existingDoc.rows[0].tags;
-
     const result = await pool.query(
       `UPDATE documents 
-       SET title = $1, description = $2, tags = $3 
-       WHERE id = $4 
+       SET title = $1, description = $2 
+       WHERE id = $3 
        RETURNING *`,
-      [title, description || '', documentTag, id]
+      [title, description || '', id]
     );
 
     res.json(result.rows[0]);

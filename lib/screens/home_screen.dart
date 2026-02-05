@@ -3,7 +3,6 @@ import '../services/auth_service.dart';
 import '../models/document.dart';
 import 'document_detail_screen.dart';
 import 'upload_document_screen.dart';
-import 'users_screen.dart';
 import 'login_screen.dart';
 import 'package:intl/intl.dart';
 
@@ -106,63 +105,10 @@ class _HomeScreenState extends State<HomeScreen> {
             icon: const Icon(Icons.refresh),
             onPressed: _loadDocuments,
           ),
-          PopupMenuButton<String>(
-            onSelected: (value) {
-              if (value == 'logout') {
-                _logout();
-              } else if (value == 'users') {
-                Navigator.of(context).push(
-                  MaterialPageRoute(
-                    builder: (context) => UsersScreen(authService: widget.authService),
-                  ),
-                );
-              }
-            },
-            itemBuilder: (context) => [
-              PopupMenuItem(
-                value: 'user',
-                enabled: false,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      user?.username ?? '',
-                      style: const TextStyle(fontWeight: FontWeight.bold),
-                    ),
-                    Text(
-                      user?.role.toUpperCase() ?? '',
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: isAdmin ? Colors.red : Colors.blue,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const PopupMenuDivider(),
-              if (isAdmin)
-                const PopupMenuItem(
-                  value: 'users',
-                  child: Row(
-                    children: [
-                      Icon(Icons.people),
-                      SizedBox(width: 8),
-                      Text('Manage Users'),
-                    ],
-                  ),
-                ),
-              if (isAdmin) const PopupMenuDivider(),
-              const PopupMenuItem(
-                value: 'logout',
-                child: Row(
-                  children: [
-                    Icon(Icons.logout),
-                    SizedBox(width: 8),
-                    Text('Logout'),
-                  ],
-                ),
-              ),
-            ],
+          IconButton(
+            icon: const Icon(Icons.logout),
+            tooltip: 'Logout',
+            onPressed: _logout,
           ),
         ],
       ),
@@ -254,7 +200,7 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
               const SizedBox(height: 12),
               DropdownButtonFormField<String?>(
-                value: _selectedTagFilter,
+                initialValue: _selectedTagFilter,
                 decoration: InputDecoration(
                   labelText: 'Filter by Tag',
                   border: OutlineInputBorder(
